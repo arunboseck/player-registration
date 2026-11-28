@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getTournamentById, getTournamentRegistrations, deleteRegistration, updateRegistration, updateRegistrationsOrder, syncTournamentPhotosWithPlayers, syncTournamentPlayersToMainModule, uploadPhotoToStorage, getPlayerByMobile, updatePlayer, searchPlayers, addTournamentRegistration, getActiveBanForPlayer, getActiveBanForMobile, updateTournament } from '../utils/firebaseStorage';
 import { useAuth } from '../contexts/AuthContext';
