@@ -1048,6 +1048,48 @@ const TournamentRegistrations = () => {
   // ==================== DRAG-AND-DROP REORDERING ====================
   const isReorderable = searchTerm.trim() === '';
 
+  // Auto-scroll the page while dragging a card near the top/bottom edge of
+  // the viewport, so a player can be moved to the top (or bottom) of a long
+  // list without the user having to manually scroll first.
+  const autoScrollFrameRef = useRef(null);
+  const autoScrollSpeedRef = useRef(0);
+  const AUTO_SCROLL_EDGE = 120; // px from viewport edge that triggers scrolling
+  const AUTO_SCROLL_MAX_SPEED = 18; // px per animation frame
+
+  const stopAutoScroll = () => {
+    if (autoScrollFrameRef.current) {
+      cancelAnimationFrame(autoScrollFrameRef.current);
+      autoScrollFrameRef.current = null;
+    }
+    autoScrollSpeedRef.current = 0;
+  };
+
+  const runAutoScroll = () => {
+    if (autoScrollSpeedRef.current !== 0) {
+      window.scrollBy(0, autoScrollSpeedRef.current);
+      autoScrollFrameRef.current = requestAnimationFrame(runAutoScroll);
+    } else {
+      autoScrollFrameRef.current = null;
+    }
+  };
+
+  const updateAutoScroll = (clientY) => {
+    const viewportHeight = window.innerHeight;
+    let speed = 0;
+    if (clientY < AUTO_SCROLL_EDGE) {
+      const intensity = (AUTO_SCROLL_EDGE - clientY) / AUTO_SCROLL_EDGE;
+      speed = -Math.ceil(intensity * AUTO_SCROLL_MAX_SPEED);
+    } else if (clientY > viewportHeight - AUTO_SCROLL_EDGE) {
+      const intensity = (clientY - (viewportHeight - AUTO_SCROLL_EDGE)) / AUTO_SCROLL_EDGE;
+      speed = Math.ceil(intensity * AUTO_SCROLL_MAX_SPEED);
+    }
+
+    autoScrollSpeedRef.current = speed;
+    if (speed !== 0 && !autoScrollFrameRef.current) {
+      autoScrollFrameRef.current = requestAnimationFrame(runAutoScroll);
+    }
+  };
+
   const handleDragStart = (e, regId) => {
     if (!isReorderable) return;
     setDraggedId(regId);
@@ -1059,11 +1101,13 @@ const TournamentRegistrations = () => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
     if (regId !== dragOverId) setDragOverId(regId);
+    updateAutoScroll(e.clientY);
   };
 
   const handleDragEnd = () => {
     setDraggedId(null);
     setDragOverId(null);
+    stopAutoScroll();
   };
 
   const handleDrop = async (e, targetId) => {
