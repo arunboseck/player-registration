@@ -42,6 +42,7 @@ const Settings = () => {
   const [loadingBackups, setLoadingBackups] = useState(false);
   const [deletingBackup, setDeletingBackup] = useState(null);
   const [serverOnline, setServerOnline] = useState(true);
+  const [checkingServer, setCheckingServer] = useState(false);
   const [liveAuctionUrl, setLiveAuctionUrl] = useState('');
   const [liveAuctionEnabled, setLiveAuctionEnabled] = useState(false);
   const [savingLiveAuction, setSavingLiveAuction] = useState(false);
@@ -86,6 +87,15 @@ const Settings = () => {
     setServerOnline(isOnline);
     if (!isOnline) {
       console.warn('⚠️ Backup server is offline. Please start the backend server.');
+    }
+  };
+
+  const handleCheckServerAgain = async () => {
+    setCheckingServer(true);
+    try {
+      await checkServer();
+    } finally {
+      setCheckingServer(false);
     }
   };
 
@@ -331,7 +341,15 @@ const Settings = () => {
           <p className="header-subtitle">Manage database backups and system settings</p>
           {!serverOnline && (
             <div className="server-status-warning">
-              ⚠️ Backup server is offline. Please start the backend server to manage backups.
+              <span>⚠️ Backup server is offline. Please start the backend server to manage backups.</span>
+              <button
+                type="button"
+                className="btn-check-server"
+                onClick={handleCheckServerAgain}
+                disabled={checkingServer}
+              >
+                {checkingServer ? 'Checking...' : 'Check Again'}
+              </button>
             </div>
           )}
         </div>
