@@ -143,7 +143,9 @@ export const checkServerHealth = async () => {
     const data = await response.json();
     return data.status === 'ok';
   } catch (error) {
-    console.error('Backend server not available:', error);
+    // Expected whenever the local backup server isn't running - not an app error,
+    // so this is logged at debug level only (won't show as a red console error).
+    console.debug('Backup server not reachable:', error.message);
     return false;
   }
 };

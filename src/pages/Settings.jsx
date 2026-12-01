@@ -43,6 +43,8 @@ const Settings = () => {
   const [deletingBackup, setDeletingBackup] = useState(null);
   const [serverOnline, setServerOnline] = useState(true);
   const [checkingServer, setCheckingServer] = useState(false);
+  const [showStartInstructions, setShowStartInstructions] = useState(false);
+  const [commandCopied, setCommandCopied] = useState(false);
   const [liveAuctionUrl, setLiveAuctionUrl] = useState('');
   const [liveAuctionEnabled, setLiveAuctionEnabled] = useState(false);
   const [savingLiveAuction, setSavingLiveAuction] = useState(false);
@@ -96,6 +98,18 @@ const Settings = () => {
       await checkServer();
     } finally {
       setCheckingServer(false);
+    }
+  };
+
+  const START_SERVER_COMMAND = 'cd backend && npm start';
+
+  const handleCopyStartCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(START_SERVER_COMMAND);
+      setCommandCopied(true);
+      setTimeout(() => setCommandCopied(false), 2000);
+    } catch (error) {
+      console.error('Could not copy command:', error);
     }
   };
 
@@ -340,16 +354,46 @@ const Settings = () => {
           <h2>⚙️ Settings</h2>
           <p className="header-subtitle">Manage database backups and system settings</p>
           {!serverOnline && (
-            <div className="server-status-warning">
-              <span>⚠️ Backup server is offline. Please start the backend server to manage backups.</span>
-              <button
-                type="button"
-                className="btn-check-server"
-                onClick={handleCheckServerAgain}
-                disabled={checkingServer}
-              >
-                {checkingServer ? 'Checking...' : 'Check Again'}
-              </button>
+            <div className="server-status-warning-wrapper">
+              <div className="server-status-warning">
+                <span>⚠️ Backup server is offline. Please start the backend server to manage backups.</span>
+                <div className="server-status-warning-actions">
+                  <button
+                    type="button"
+                    className="btn-start-server"
+                    onClick={() => setShowStartInstructions((prev) => !prev)}
+                  >
+                    {showStartInstructions ? 'Hide Instructions' : 'How to Start Server'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-check-server"
+                    onClick={handleCheckServerAgain}
+                    disabled={checkingServer}
+                  >
+                    {checkingServer ? 'Checking...' : 'Check Again'}
+                  </button>
+                </div>
+              </div>
+              {showStartInstructions && (
+                <div className="server-start-instructions">
+                  <p>
+                    The backup server is a local program (<code>backend/server.js</code>) that must be
+                    started on your own computer — a website cannot start it for you for security reasons.
+                    Open a terminal on this computer, go to the project folder, and run:
+                  </p>
+                  <div className="server-start-command">
+                    <code>{START_SERVER_COMMAND}</code>
+                    <button type="button" className="btn-copy-command" onClick={handleCopyStartCommand}>
+                      {commandCopied ? '✅ Copied' : '📋 Copy'}
+                    </button>
+                  </div>
+                  <p>
+                    Keep that terminal window open while you manage backups, then come back here and click
+                    "Check Again".
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>
