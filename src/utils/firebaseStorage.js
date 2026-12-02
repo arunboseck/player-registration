@@ -1,4 +1,4 @@
-import { ref as dbRef, set, get, remove, push, update, query, orderByChild, orderByKey, equalTo, limitToFirst, startAfter, endBefore, limitToLast } from 'firebase/database';
+import { ref as dbRef, set, get, remove, push, update, query, orderByChild, orderByKey, equalTo, limitToFirst, startAfter, endBefore, limitToLast, runTransaction } from 'firebase/database';
 import { database } from '../firebase/config';
 
 // ==================== APP SETTINGS (admin-configured, publicly readable) ====================
@@ -723,67 +723,95 @@ export const getTournamentRegistrations = async (tournamentId) => {
 
 export const addTournamentRegistration = async (tournamentId, playerData) => {
   try {
-    // Use mobile number as unique key to prevent duplicates at database level
-    const sanitizedMobile = playerData.mobile.replace(/[^0-9]/g, ''); // Remove non-numeric chars
-    const uniqueRegistrationKey = `${tournamentId}_${sanitizedMobile}`;
+    // Defense-in-depth: re-check the core mandatory fields here too, since
+    // this function is the single choke point every registration path
+    // (full form + quick-join) goes through - a bug or future caller that
+    // skips the form's own validation still can't write an incomplete
+    // registration.
+    if (!playerData?.name?.trim()) {
+      return { success: false, message: 'Player name is required to register.' };
+    }
+    const sanitizedMobile = (playerData.mobile || '').replace(/[^0-9]/g, ''); // Remove non-numeric chars
+    if (sanitizedMobile.length !== 10) {
+      return { success: false, message: 'A valid 10-digit mobile number is required to register.' };
+    }
+    if (!playerData.dateOfBirth || !playerData.bloodGroup || !playerData.place?.trim() || !playerData.position || !playerData.photo) {
+      return { success: false, message: 'Please fill in all required fields before registering.' };
+    }
 
-    // Create a unique path using mobile number
+    const uniqueRegistrationKey = `${tournamentId}_${sanitizedMobile}`;
     const uniqueCheckRef = dbRef(database, `tournament_registrations_unique/${uniqueRegistrationKey}`);
 
-    // Check if this unique key already exists
-    const uniqueSnapshot = await get(uniqueCheckRef);
-    if (uniqueSnapshot.exists()) {
+    // Reserve the registration id up-front - push() mints a unique key
+    // locally without writing anything, so it can be embedded in the
+    // transaction below and no second write to uniqueCheckRef is needed.
+    const registrationsRef = dbRef(database, `tournament_registrations/${tournamentId}`);
+    const newRegistrationRef = push(registrationsRef);
+    const registrationId = newRegistrationRef.key;
+
+    // Atomically claim this mobile number for this tournament. A plain
+    // get()-then-set() duplicate check has a race: two near-simultaneous
+    // submissions (a double-tap on a slow connection, or the same player
+    // submitting from two tabs/devices) can both read "not registered yet"
+    // before either writes, producing two registrations for the same
+    // mobile number. runTransaction only commits its write if the node is
+    // still empty at commit time (retrying against the latest server value
+    // otherwise), which closes that race.
+    const claim = await runTransaction(uniqueCheckRef, (current) => {
+      if (current !== null) {
+        return; // abort - another request already claimed this mobile number
+      }
+      return {
+        registrationId,
+        mobile: playerData.mobile,
+        name: playerData.name,
+        createdAt: new Date().toISOString()
+      };
+    });
+
+    if (!claim.committed) {
       return {
         success: false,
         message: `${playerData.name} (${playerData.mobile}) is already registered for this tournament!`
       };
     }
 
-    // Unique key check above is sufficient - removed redundant query for performance
+    try {
+      // Safety check: Ensure player exists in Players module
+      // addPlayer now handles duplicate checking internally, so we can call it safely
+      const newPlayer = {
+        name: playerData.name,
+        mobile: playerData.mobile,
+        dateOfBirth: playerData.dateOfBirth,
+        bloodGroup: playerData.bloodGroup,
+        place: playerData.place,
+        position: playerData.position,
+        photo: playerData.photo
+      };
 
-    // Safety check: Ensure player exists in Players module
-    // addPlayer now handles duplicate checking internally, so we can call it safely
-    const newPlayer = {
-      name: playerData.name,
-      mobile: playerData.mobile,
-      dateOfBirth: playerData.dateOfBirth,
-      bloodGroup: playerData.bloodGroup,
-      place: playerData.place,
-      position: playerData.position,
-      photo: playerData.photo
-    };
+      const addedPlayer = await addPlayer(newPlayer);
+      const playerMessage = addedPlayer.createdAt ? ' Player has been added to the system.' : ' Player already exists in the system.';
 
-    const addedPlayer = await addPlayer(newPlayer);
-    const playerMessage = addedPlayer.createdAt ? ' Player has been added to the system.' : ' Player already exists in the system.';
+      const newRegistration = {
+        ...playerData,
+        id: registrationId,
+        tournamentId,
+        registeredAt: new Date().toISOString()
+      };
 
-    // Add tournament registration
-    const registrationsRef = dbRef(database, `tournament_registrations/${tournamentId}`);
-    const newRegistrationRef = push(registrationsRef);
-    const registrationId = newRegistrationRef.key;
+      await set(newRegistrationRef, newRegistration);
 
-    const newRegistration = {
-      ...playerData,
-      id: registrationId,
-      tournamentId,
-      registeredAt: new Date().toISOString()
-    };
-
-    // Write both the registration and unique key atomically
-    await set(newRegistrationRef, newRegistration);
-
-    // Store unique key mapping to prevent future duplicates
-    await set(uniqueCheckRef, {
-      registrationId: registrationId,
-      mobile: playerData.mobile,
-      name: playerData.name,
-      createdAt: new Date().toISOString()
-    });
-
-    return {
-      success: true,
-      message: `${playerData.name} has been successfully registered for the tournament!${playerMessage}`,
-      data: newRegistration
-    };
+      return {
+        success: true,
+        message: `${playerData.name} has been successfully registered for the tournament!${playerMessage}`,
+        data: newRegistration
+      };
+    } catch (innerError) {
+      // Release the claim so this mobile number isn't permanently stuck if
+      // writing the actual registration failed after the slot was reserved.
+      await remove(uniqueCheckRef).catch(() => {});
+      throw innerError;
+    }
   } catch (error) {
     console.error('Error adding tournament registration:', error);
     throw error;
