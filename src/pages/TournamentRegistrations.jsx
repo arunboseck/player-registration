@@ -1528,24 +1528,26 @@ const TournamentRegistrations = () => {
                     {reg.paymentStatus && (
                       <div className="info-column info-payment">
                         <label>Payment</label>
-                        <span
-                          className={`badge-inline badge-payment-${reg.paymentStatus}`}
-                          style={{ cursor: reg.paymentScreenshot ? 'pointer' : 'default' }}
-                          onClick={() => reg.paymentScreenshot && handlePhotoClick(reg.paymentScreenshot, `${reg.name} - Payment Screenshot`)}
-                          title={reg.paymentScreenshot ? 'Click to view payment screenshot' : ''}
-                        >
-                          {reg.paymentStatus === 'verified' ? '✓ Verified' : '⏳ Pending'}
-                        </span>
-                        {reg.paymentStatus === 'pending' && (
-                          <button
-                            type="button"
-                            className="btn-verify-payment"
-                            onClick={() => handleVerifyPayment(reg)}
-                            title="Mark payment as verified"
+                        <div className="payment-value-row">
+                          <span
+                            className={`badge-inline badge-payment-${reg.paymentStatus}`}
+                            style={{ cursor: reg.paymentScreenshot ? 'pointer' : 'default' }}
+                            onClick={() => reg.paymentScreenshot && handlePhotoClick(reg.paymentScreenshot, `${reg.name} - Payment Screenshot`)}
+                            title={reg.paymentScreenshot ? 'Click to view payment screenshot' : ''}
                           >
-                            Mark Verified
-                          </button>
-                        )}
+                            {reg.paymentStatus === 'verified' ? '✓ Verified' : '⏳ Pending'}
+                          </span>
+                          {reg.paymentStatus === 'pending' && (
+                            <button
+                              type="button"
+                              className="btn-verify-payment"
+                              onClick={() => handleVerifyPayment(reg)}
+                              title="Mark payment as verified"
+                            >
+                              Mark Verified
+                            </button>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>

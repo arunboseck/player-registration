@@ -520,7 +520,13 @@
 
 .info-column.info-payment {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.info-column.info-payment .payment-value-row {
+  display: flex;
   align-items: center;
   gap: 0.5rem;
 }
