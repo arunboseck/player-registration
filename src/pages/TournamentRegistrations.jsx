@@ -1525,11 +1525,6 @@ const TournamentRegistrations = () => {
                       <span className="badge-inline badge-blood">{reg.bloodGroup || 'N/A'}</span>
                     </div>
 
-                    <div className="info-column info-position">
-                      <label>Position</label>
-                      <span className="badge-inline badge-position">{reg.position}</span>
-                    </div>
-
                     <div className="info-column info-registered-at">
                       <label>Registered On</label>
                       <span>{formatRegisteredAt(reg.registeredAt)}</span>
@@ -1674,7 +1669,6 @@ const TournamentRegistrations = () => {
                   </div>
 
                   <h3 className="card-mobile-name">{reg.name}</h3>
-                  <div className="card-mobile-position">{reg.position}</div>
 
                   <div className="card-mobile-info-box">
                     <div className="card-mobile-info-row">
