@@ -1520,11 +1520,6 @@ const TournamentRegistrations = () => {
                       <span>{reg.dateOfBirth ? new Date(reg.dateOfBirth).toLocaleDateString() : 'N/A'}</span>
                     </div>
 
-                    <div className="info-column info-blood">
-                      <label>Blood Group</label>
-                      <span className="badge-inline badge-blood">{reg.bloodGroup || 'N/A'}</span>
-                    </div>
-
                     <div className="info-column info-registered-at">
                       <label>Registered On</label>
                       <span>{formatRegisteredAt(reg.registeredAt)}</span>
@@ -1678,10 +1673,6 @@ const TournamentRegistrations = () => {
                     <div className="card-mobile-info-row">
                       <span className="card-mobile-info-label">DOB:</span>
                       <span className="card-mobile-info-value">{reg.dateOfBirth ? new Date(reg.dateOfBirth).toLocaleDateString() : 'N/A'}</span>
-                    </div>
-                    <div className="card-mobile-info-row">
-                      <span className="card-mobile-info-label">Blood Group:</span>
-                      <span className="card-mobile-info-value">{reg.bloodGroup || 'N/A'}</span>
                     </div>
                     <div className="card-mobile-info-row">
                       <span className="card-mobile-info-label">Place:</span>
