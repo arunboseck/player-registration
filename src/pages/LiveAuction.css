@@ -4,14 +4,14 @@
 }
 
 .live-auction-container {
-  max-width: 1100px;
+  width: 100%;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1rem 1rem 1.5rem;
 }
 
 @media (max-width: 760px) {
   .live-auction-container {
-    padding: 0.85rem 0.5rem 1.5rem;
+    padding: 0.85rem 0.5rem 1rem;
   }
 }
 
@@ -21,7 +21,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 }
 
 .live-auction-top h1 {
@@ -93,10 +93,14 @@
   color: #6b7280;
 }
 
+/* Full width/height embed - the auction page is a real app UI, not a
+   video, so it gets as much viewport as possible instead of being
+   locked into a 16:9 box. */
 .live-auction-frame-wrapper {
   position: relative;
   width: 100%;
-  padding-top: 56.25%; /* 16:9 */
+  height: calc(100vh - 140px);
+  min-height: 600px;
   background: #000;
   border-radius: 12px;
   overflow: hidden;
@@ -112,13 +116,8 @@
   border: 0;
 }
 
-/* The embedded page is a full responsive layout, not a video - locking it
-   to a 16:9 box on phones squeezes/clips most of its content out of view.
-   Below tablet width, drop the aspect-ratio lock and give it a tall,
-   independently-scrollable area instead so the whole page is reachable. */
 @media (max-width: 760px) {
   .live-auction-frame-wrapper {
-    padding-top: 0;
     height: calc(100vh - 160px);
     min-height: 480px;
   }
