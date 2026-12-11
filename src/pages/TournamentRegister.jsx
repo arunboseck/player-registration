@@ -493,23 +493,24 @@ const TournamentRegister = () => {
       return;
     }
     if (tournament?.showJerseyDetails !== false) {
-      if (!formData.jerseyName.trim()) {
+      const jerseyFields = tournament?.jerseyFields || {};
+      if (jerseyFields.jerseyName !== false && !formData.jerseyName.trim()) {
         goToInvalidField(jerseyNameRef, 'Please enter the jersey name.');
         return;
       }
-      if (!formData.jerseyNumber.trim()) {
+      if (jerseyFields.jerseyNumber !== false && !formData.jerseyNumber.trim()) {
         goToInvalidField(jerseyNumberRef, 'Please enter the jersey number.');
         return;
       }
-      if (!formData.tshirtSize.trim()) {
+      if (jerseyFields.tshirtSize !== false && !formData.tshirtSize.trim()) {
         goToInvalidField(tshirtSizeRef, 'Please enter the T-shirt size.');
         return;
       }
-      if (!formData.shortSize.trim()) {
+      if (jerseyFields.shortSize !== false && !formData.shortSize.trim()) {
         goToInvalidField(shortSizeRef, 'Please enter the short size.');
         return;
       }
-      if (!formData.sleeveType) {
+      if (jerseyFields.sleeveType !== false && !formData.sleeveType) {
         goToInvalidField(sleeveTypeRef, 'Please select a sleeve type.');
         return;
       }
@@ -807,6 +808,8 @@ const TournamentRegister = () => {
       </div>
     );
   }
+
+  const jerseyFields = tournament?.jerseyFields || {};
 
   return (
     <div className="public-register-container">
@@ -1555,38 +1558,52 @@ const TournamentRegister = () => {
                       <h3>Jersey Details</h3>
                     </div>
 
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>Jersey Name *</label>
-                        <input ref={jerseyNameRef} type="text" name="jerseyName" value={formData.jerseyName} onChange={handleChange} required />
+                    {(jerseyFields.jerseyName !== false || jerseyFields.jerseyNumber !== false) && (
+                      <div className="form-row">
+                        {jerseyFields.jerseyName !== false && (
+                          <div className="form-group">
+                            <label>Jersey Name *</label>
+                            <input ref={jerseyNameRef} type="text" name="jerseyName" value={formData.jerseyName} onChange={handleChange} required />
+                          </div>
+                        )}
+                        {jerseyFields.jerseyNumber !== false && (
+                          <div className="form-group">
+                            <label>Jersey Number *</label>
+                            <input ref={jerseyNumberRef} type="text" name="jerseyNumber" value={formData.jerseyNumber} onChange={handleChange} required />
+                          </div>
+                        )}
                       </div>
-                      <div className="form-group">
-                        <label>Jersey Number *</label>
-                        <input ref={jerseyNumberRef} type="text" name="jerseyNumber" value={formData.jerseyNumber} onChange={handleChange} required />
-                      </div>
-                    </div>
+                    )}
 
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>T-Shirt Size *</label>
-                        <input ref={tshirtSizeRef} type="text" name="tshirtSize" value={formData.tshirtSize} onChange={handleChange} placeholder="e.g. M, L, XL" required />
+                    {(jerseyFields.tshirtSize !== false || jerseyFields.shortSize !== false) && (
+                      <div className="form-row">
+                        {jerseyFields.tshirtSize !== false && (
+                          <div className="form-group">
+                            <label>T-Shirt Size *</label>
+                            <input ref={tshirtSizeRef} type="text" name="tshirtSize" value={formData.tshirtSize} onChange={handleChange} placeholder="e.g. M, L, XL" required />
+                          </div>
+                        )}
+                        {jerseyFields.shortSize !== false && (
+                          <div className="form-group">
+                            <label>Short Size *</label>
+                            <input ref={shortSizeRef} type="text" name="shortSize" value={formData.shortSize} onChange={handleChange} placeholder="e.g. M, L, XL" required />
+                          </div>
+                        )}
                       </div>
-                      <div className="form-group">
-                        <label>Short Size *</label>
-                        <input ref={shortSizeRef} type="text" name="shortSize" value={formData.shortSize} onChange={handleChange} placeholder="e.g. M, L, XL" required />
-                      </div>
-                    </div>
+                    )}
 
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>Sleeve Type *</label>
-                        <select ref={sleeveTypeRef} name="sleeveType" value={formData.sleeveType} onChange={handleChange} required>
-                          <option value="">Select Sleeve Type</option>
-                          <option value="Half Sleeve">Half Sleeve</option>
-                          <option value="Full Sleeve">Full Sleeve</option>
-                        </select>
+                    {jerseyFields.sleeveType !== false && (
+                      <div className="form-row">
+                        <div className="form-group">
+                          <label>Sleeve Type *</label>
+                          <select ref={sleeveTypeRef} name="sleeveType" value={formData.sleeveType} onChange={handleChange} required>
+                            <option value="">Select Sleeve Type</option>
+                            <option value="Half Sleeve">Half Sleeve</option>
+                            <option value="Full Sleeve">Full Sleeve</option>
+                          </select>
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </>
                 )}
 

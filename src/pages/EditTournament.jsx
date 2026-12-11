@@ -40,6 +40,13 @@ const EditTournament = () => {
     entryFee: '',
     allowExistingPlayerSearch: true,
     showJerseyDetails: true,
+    jerseyFields: {
+      jerseyName: true,
+      jerseyNumber: true,
+      tshirtSize: true,
+      shortSize: true,
+      sleeveType: true,
+    },
   });
   const [organizers, setOrganizers] = useState([
     { name: '', mobile: '', photo: '', photoPreview: null }
@@ -64,6 +71,14 @@ const EditTournament = () => {
           allowExistingPlayerSearch: true,
           showJerseyDetails: true,
           ...tournamentData,
+          jerseyFields: {
+            jerseyName: true,
+            jerseyNumber: true,
+            tshirtSize: true,
+            shortSize: true,
+            sleeveType: true,
+            ...(tournamentData.jerseyFields || {}),
+          },
         });
 
         // Load existing organizers or convert from old format
@@ -102,6 +117,13 @@ const EditTournament = () => {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
+  };
+
+  const toggleJerseyField = (field) => {
+    setFormData((prev) => ({
+      ...prev,
+      jerseyFields: { ...prev.jerseyFields, [field]: !prev.jerseyFields[field] },
+    }));
   };
 
   const handleOrganizerChange = (index, field, value) => {
@@ -669,6 +691,42 @@ const EditTournament = () => {
                   />
                 </span>
               </label>
+
+              {formData.showJerseyDetails && (
+                <div style={{ marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid #dbeafe' }}>
+                  <p style={{ margin: '0 0 0.75rem', fontSize: '0.85rem', color: '#374151', fontWeight: 500 }}>
+                    Choose which jersey fields to show on the registration form:
+                  </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem 1.5rem' }}>
+                    {[
+                      { key: 'jerseyName', label: 'Jersey Name' },
+                      { key: 'jerseyNumber', label: 'Jersey Number' },
+                      { key: 'tshirtSize', label: 'T-Shirt Size' },
+                      { key: 'shortSize', label: 'Short Size' },
+                      { key: 'sleeveType', label: 'Sleeve Type' },
+                    ].map(({ key, label }) => (
+                      <label
+                        key={key}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.4rem',
+                          fontSize: '0.9rem',
+                          color: '#1f2937',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={formData.jerseyFields?.[key] !== false}
+                          onChange={() => toggleJerseyField(key)}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="form-section-divider">
