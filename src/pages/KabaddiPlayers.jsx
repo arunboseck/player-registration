@@ -51,7 +51,9 @@ const KabaddiPlayers = () => {
         (player.mobile || '').includes(searchTerm)
       : true;
     const matchesPosition = filterPosition
-      ? (player.position || []).includes(filterPosition)
+      ? Array.isArray(player.position)
+        ? player.position.includes(filterPosition)
+        : player.position === filterPosition
       : true;
     return matchesSearch && matchesPosition;
   });
@@ -119,7 +121,9 @@ const KabaddiPlayers = () => {
                 <div className="player-info">
                   <h3>{player.name}</h3>
                   <p className="player-position">
-                    {(player.position || []).map((p) => POSITION_LABELS[p] || p).join(', ')}
+                    {Array.isArray(player.position)
+                      ? player.position.map((p) => POSITION_LABELS[p] || p).join(', ')
+                      : POSITION_LABELS[player.position] || player.position || '-'}
                   </p>
                   <div className="player-details">
                     <p><strong>Mobile:</strong> {player.mobile}</p>

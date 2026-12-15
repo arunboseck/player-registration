@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { addKabaddiPlayer } from '../utils/firebaseStorage';
 import { PLAYING_POSITIONS, calculateAge } from './RegisterKabaddiPlayer';
-import PositionMultiSelect from '../components/PositionMultiSelect';
 import './RegisterPlayer.css';
 
 const initialFormData = {
   name: '', fatherName: '', email: '', mobile: '', dateOfBirth: '', age: '',
   gender: '0', address: '', qualification: '', occupation: '', height: '',
-  weight: '', photo: '', position: [], achievements: '', experience: '',
+  weight: '', photo: '', position: '', achievements: '', experience: '',
 };
 
 const PublicKabaddiRegister = () => {
@@ -29,11 +28,6 @@ const PublicKabaddiRegister = () => {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
-  const handlePositionChange = (selected) => {
-    setFormData((prev) => ({ ...prev, position: selected }));
-    if (errors.position) setErrors((prev) => ({ ...prev, position: '' }));
-  };
-
   const handlePhotoChange = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -51,7 +45,7 @@ const PublicKabaddiRegister = () => {
     if (!formData.dateOfBirth) newErrors.dateOfBirth = 'Date of birth is required';
     if (!formData.age) newErrors.age = 'Age is required';
     if (!formData.photo) newErrors.photo = 'Player photo is required';
-    if (!formData.position || formData.position.length === 0) newErrors.position = 'Playing position is required';
+    if (!formData.position) newErrors.position = 'Playing position is required';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -177,7 +171,12 @@ const PublicKabaddiRegister = () => {
             </div>
             <div className="form-group">
               <label>Playing Position <span className="required">*</span></label>
-              <PositionMultiSelect options={PLAYING_POSITIONS} value={formData.position} onChange={handlePositionChange} />
+              <select name="position" value={formData.position} onChange={handleChange}>
+                <option value="">Select Playing Position</option>
+                {PLAYING_POSITIONS.map((pos) => (
+                  <option key={pos.value} value={pos.value}>{pos.label}</option>
+                ))}
+              </select>
               {errors.position && <span className="error-text">{errors.position}</span>}
             </div>
           </div>
