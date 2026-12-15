@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { addKabaddiPlayer } from '../utils/firebaseStorage';
 import { useAuth } from '../contexts/AuthContext';
+import PositionMultiSelect from '../components/PositionMultiSelect';
 import './RegisterPlayer.css';
 
 export const PLAYING_POSITIONS = [
@@ -14,6 +15,25 @@ export const PLAYING_POSITIONS = [
   { value: 'center_man', label: 'Center Man' },
   { value: 'rider', label: 'Rider' },
 ];
+
+/**
+ * Age in completed years as of today, from a "YYYY-MM-DD" date-of-birth
+ * string. Returns '' for an invalid/empty input so it can be dropped
+ * straight into a form field's value.
+ */
+export const calculateAge = (dateOfBirth) => {
+  if (!dateOfBirth) return '';
+  const dob = new Date(dateOfBirth);
+  if (Number.isNaN(dob.getTime())) return '';
+
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const monthDiff = today.getMonth() - dob.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+    age -= 1;
+  }
+  return age >= 0 ? String(age) : '';
+};
 
 const initialFormData = {
   name: '', fatherName: '', email: '', mobile: '', dateOfBirth: '', age: '',
@@ -30,12 +50,18 @@ const RegisterKabaddiPlayer = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (name === 'dateOfBirth') {
+      setFormData((prev) => ({ ...prev, dateOfBirth: value, age: calculateAge(value) }));
+      if (errors.dateOfBirth || errors.age) {
+        setErrors((prev) => ({ ...prev, dateOfBirth: '', age: '' }));
+      }
+      return;
+    }
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
-  const handlePositionChange = (e) => {
-    const selected = Array.from(e.target.selectedOptions).map((o) => o.value);
+  const handlePositionChange = (selected) => {
     setFormData((prev) => ({ ...prev, position: selected }));
     if (errors.position) setErrors((prev) => ({ ...prev, position: '' }));
   };
@@ -173,11 +199,7 @@ const RegisterKabaddiPlayer = () => {
             </div>
             <div className="form-group">
               <label>Playing Position <span className="required">*</span></label>
-              <select name="position" multiple value={formData.position} onChange={handlePositionChange} style={{ minHeight: '140px' }}>
-                {PLAYING_POSITIONS.map((pos) => (
-                  <option key={pos.value} value={pos.value}>{pos.label}</option>
-                ))}
-              </select>
+              <PositionMultiSelect options={PLAYING_POSITIONS} value={formData.position} onChange={handlePositionChange} />
               {errors.position && <span className="error-text">{errors.position}</span>}
             </div>
           </div>

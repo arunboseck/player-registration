@@ -17,6 +17,7 @@ const RegisterPlayer = lazy(() => import('./pages/RegisterPlayer'));
 const EditPlayer = lazy(() => import('./pages/EditPlayer'));
 const Players = lazy(() => import('./pages/Players'));
 const PublicRegister = lazy(() => import('./pages/PublicRegister'));
+const PublicKabaddiRegister = lazy(() => import('./pages/PublicKabaddiRegister'));
 const AddTournament = lazy(() => import('./pages/AddTournament'));
 const EditTournament = lazy(() => import('./pages/EditTournament'));
 const Tournaments = lazy(() => import('./pages/Tournaments'));
@@ -44,10 +45,11 @@ function Layout({ children }) {
   const isCalendarPage = location.pathname === '/calendar';
   const isLiveAuctionPage = location.pathname === '/live-auction';
   const isLoginPage = location.pathname === '/admin-login';
+  const isPublicRegisterPage = location.pathname === '/register' || location.pathname === '/public-kabaddi-register';
   const isTournamentRegisterPage = location.pathname.startsWith('/tournament-register/');
   const isTournamentDetailsPage = location.pathname.startsWith('/tournament/');
   const showNavigation =
-    !isHomePage && !isAboutPage && !isCalendarPage && !isLiveAuctionPage && !isLoginPage && !isTournamentRegisterPage && !isTournamentDetailsPage;
+    !isHomePage && !isAboutPage && !isCalendarPage && !isLiveAuctionPage && !isLoginPage && !isPublicRegisterPage && !isTournamentRegisterPage && !isTournamentDetailsPage;
 
   return (
     <>
@@ -70,6 +72,7 @@ function App() {
             <Route path="/live-auction" element={<LiveAuction />} />
             <Route path="/admin-login" element={<Login />} />
             <Route path="/register" element={<PublicRegister />} />
+            <Route path="/public-kabaddi-register" element={<PublicKabaddiRegister />} />
             <Route path="/tournament/:id" element={<TournamentDetails />} />
             <Route
               path="/dashboard"
