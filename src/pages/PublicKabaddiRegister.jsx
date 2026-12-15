@@ -69,9 +69,10 @@ const PublicKabaddiRegister = () => {
     return (
       <div className="register-container">
         <div className="register-content">
-          <div className="register-form" style={{ textAlign: 'center' }}>
-            <h2>✅ Registration Successful!</h2>
-            <p>Thank you for registering as a Kabaddi player.</p>
+          <div className="player-form success-screen">
+            <div className="success-icon-circle">✓</div>
+            <h2>Registration Successful!</h2>
+            <p>Thank you for registering as a Kabaddi player with Uday Institute of Kabaddi.</p>
             <button className="btn-submit" onClick={() => setSubmitted(false)}>Register Another Player</button>
           </div>
         </div>
@@ -83,12 +84,17 @@ const PublicKabaddiRegister = () => {
     <div className="register-container">
       <div className="register-content">
         <div className="register-header">
-          <h2>🤼 Kabaddi Player Registration</h2>
-          <p>Register yourself as a Kabaddi player</p>
+          <span className="institute-eyebrow">🥇 Uday Institute of Kabaddi</span>
+          <h2>🤼 Player Registration</h2>
+          <p>Register yourself as a Kabaddi player and join our academy</p>
         </div>
         {errors.submit && <div className="error-message">{errors.submit}</div>}
 
         <form onSubmit={handleSubmit} className="player-form">
+          <div className="form-section-divider">
+            <span className="section-icon">🧍</span>
+            <h3>Personal Details</h3>
+          </div>
           <div className="form-row">
             <div className="form-group">
               <label>Name <span className="required">*</span></label>
@@ -101,6 +107,10 @@ const PublicKabaddiRegister = () => {
             </div>
           </div>
 
+          <div className="form-section-divider">
+            <span className="section-icon">📞</span>
+            <h3>Contact Details</h3>
+          </div>
           <div className="form-row">
             <div className="form-group">
               <label>Email</label>
@@ -140,6 +150,10 @@ const PublicKabaddiRegister = () => {
             </div>
           </div>
 
+          <div className="form-section-divider">
+            <span className="section-icon">🎓</span>
+            <h3>Background</h3>
+          </div>
           <div className="form-row">
             <div className="form-group">
               <label>Education Qualification</label>
@@ -151,6 +165,10 @@ const PublicKabaddiRegister = () => {
             </div>
           </div>
 
+          <div className="form-section-divider">
+            <span className="section-icon">📏</span>
+            <h3>Physical Details</h3>
+          </div>
           <div className="form-row">
             <div className="form-group">
               <label>Height</label>
@@ -162,6 +180,10 @@ const PublicKabaddiRegister = () => {
             </div>
           </div>
 
+          <div className="form-section-divider">
+            <span className="section-icon">🤼</span>
+            <h3>Playing Details</h3>
+          </div>
           <div className="form-row">
             <div className="form-group">
               <label>Player Photo <span className="required">*</span></label>
@@ -181,6 +203,10 @@ const PublicKabaddiRegister = () => {
             </div>
           </div>
 
+          <div className="form-section-divider">
+            <span className="section-icon">🏆</span>
+            <h3>Achievements &amp; Experience</h3>
+          </div>
           <div className="form-row">
             <div className="form-group">
               <label>Achievements</label>

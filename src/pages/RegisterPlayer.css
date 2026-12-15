@@ -337,6 +337,202 @@
   75% { transform: translateX(10px); }
 }
 
+/* ============================================================
+   Player form card + fields that were missing styles entirely
+   (radio groups, required marks, inline errors, success banner,
+   the Kabaddi forms' <form className="player-form">...</form>)
+   ============================================================ */
+.player-form {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  padding: 3rem;
+  border-radius: 0 0 20px 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.6s ease-out;
+}
+
+.required {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+.error-text {
+  display: block;
+  color: #dc2626;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 0.35rem;
+}
+
+.success-message {
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+  color: #065f46;
+  padding: 1rem 1.5rem;
+  border-left: 4px solid #10b981;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  border-radius: 8px;
+  animation: slideDown 0.4s ease-out;
+}
+
+/* Institute branding on the public-facing header */
+.institute-eyebrow {
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  margin-bottom: 0.75rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.35);
+}
+
+/* Section dividers grouping related fields together */
+.form-section-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  animation: fadeIn 0.5s ease-out;
+}
+
+.form-section-divider .section-icon {
+  font-size: 1.1rem;
+}
+
+/* Gender / radio groups */
+.radio-inline {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  padding: 0.65rem 0;
+}
+
+.radio-inline label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+}
+
+.radio-inline input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  accent-color: #667eea;
+  cursor: pointer;
+}
+
+/* Lift each field slightly on focus-within for a livelier feel */
+.form-group {
+  transition: transform 0.2s ease;
+}
+
+.form-group:focus-within {
+  transform: translateY(-2px);
+}
+
+/* Nicer native select arrow + consistent look with text inputs */
+.form-group select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23667eea'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.1rem;
+  padding-right: 2.75rem;
+  cursor: pointer;
+}
+
+.photo-preview img {
+  transition: transform 0.3s ease;
+}
+
+.photo-preview img:hover {
+  transform: scale(1.05);
+}
+
+.btn-submit {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-submit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-100%);
+}
+
+.btn-submit:hover:not(:disabled)::after {
+  animation: shimmer 1s ease;
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Success screen shown after a successful registration */
+.success-screen {
+  text-align: center;
+  padding: 4rem 3rem;
+}
+
+.success-icon-circle {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 1.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #fff;
+  font-size: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+  animation: pulseGlow 1.6s ease-in-out infinite;
+}
+
+.success-screen h2 {
+  color: #065f46;
+  font-size: 1.75rem;
+  font-weight: 800;
+  margin: 0 0 0.5rem 0;
+}
+
+.success-screen p {
+  color: #6b7280;
+  margin: 0 0 2rem 0;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 10px 40px rgba(16, 185, 129, 0.65);
+    transform: scale(1.05);
+  }
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .register-content {
