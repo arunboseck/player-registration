@@ -393,42 +393,37 @@ const KabaddiPlayers = () => {
         )}
       </div>
 
-      {/* View Player Modal */}
+      {/* View Player Modal — mirrors the Download-as-PDF card layout */}
       {viewPlayer && (
         <div className="modal-overlay" onClick={() => setViewPlayer(null)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3>{viewPlayer.name}</h3>
-              <button className="btn-close-modal" onClick={() => setViewPlayer(null)}>×</button>
-            </div>
-            <div className="modal-body">
-              <div className="player-photo" style={{ margin: '0 auto 1.5rem' }}>
+          <div className="modal-content pdf-preview-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="btn-close-modal pdf-preview-close" onClick={() => setViewPlayer(null)}>×</button>
+            <img src={udayHeaderImg} alt="Uday Institute of Kabaddi" className="pdf-preview-header" />
+            <div className="pdf-preview-body">
+              <div className="pdf-preview-photo">
                 {viewPlayer.photo ? (
                   <img src={viewPlayer.photo} alt={viewPlayer.name} />
                 ) : (
                   <div className="photo-placeholder">📷</div>
                 )}
               </div>
-              <p className="player-position" style={{ textAlign: 'center' }}>
-                {Array.isArray(viewPlayer.position)
-                  ? viewPlayer.position.map((p) => POSITION_LABELS[p] || p).join(', ')
-                  : POSITION_LABELS[viewPlayer.position] || viewPlayer.position || '-'}
-              </p>
-              <div className="player-details">
-                <p><strong>Father Name:</strong> {viewPlayer.fatherName || '-'}</p>
-                <p><strong>Email:</strong> {viewPlayer.email || '-'}</p>
-                <p><strong>Mobile:</strong> {viewPlayer.mobile || '-'}</p>
-                <p><strong>DOB:</strong> {viewPlayer.dateOfBirth ? new Date(viewPlayer.dateOfBirth).toLocaleDateString() : '-'}</p>
-                <p><strong>Age:</strong> {viewPlayer.age || '-'}</p>
-                <p><strong>Gender:</strong> {viewPlayer.gender === '1' ? 'Female' : 'Male'}</p>
-                <p><strong>Address:</strong> {viewPlayer.address || '-'}</p>
-                <p><strong>Qualification:</strong> {viewPlayer.qualification || '-'}</p>
-                <p><strong>Occupation:</strong> {viewPlayer.occupation || '-'}</p>
-                <p><strong>Height:</strong> {viewPlayer.height || '-'}</p>
-                <p><strong>Weight:</strong> {viewPlayer.weight || '-'}</p>
-                <p><strong>Achievements:</strong> {viewPlayer.achievements || '-'}</p>
-                <p><strong>Previous Experience:</strong> {viewPlayer.experience || '-'}</p>
-              </div>
+              <ol className="pdf-preview-fields">
+                <li><span className="pdf-field-label">Name</span><span className="pdf-field-value">{viewPlayer.name || '-'}</span></li>
+                <li><span className="pdf-field-label">Father Name</span><span className="pdf-field-value">{viewPlayer.fatherName || '-'}</span></li>
+                <li><span className="pdf-field-label">Date of Birth</span><span className="pdf-field-value">{viewPlayer.dateOfBirth ? new Date(viewPlayer.dateOfBirth).toLocaleDateString('en-US') : '-'}</span></li>
+                <li><span className="pdf-field-label">Permanent Address</span><span className="pdf-field-value">{viewPlayer.address || '-'}</span></li>
+                <li><span className="pdf-field-label">Contact No</span><span className="pdf-field-value">{viewPlayer.mobile || '-'}</span></li>
+                <li><span className="pdf-field-label">Height</span><span className="pdf-field-value">{viewPlayer.height ? `${viewPlayer.height}cm` : '-'}</span></li>
+                <li><span className="pdf-field-label">Weight</span><span className="pdf-field-value">{viewPlayer.weight ? `${viewPlayer.weight} KG` : '-'}</span></li>
+                <li><span className="pdf-field-label">Educational Qualification</span><span className="pdf-field-value">{viewPlayer.qualification || '-'}</span></li>
+                <li><span className="pdf-field-label">Occupation (if any)</span><span className="pdf-field-value">{viewPlayer.occupation || '-'}</span></li>
+                <li><span className="pdf-field-label">Any achievement in Kabaddi</span><span className="pdf-field-value">{viewPlayer.achievements || '-'}</span></li>
+                <li><span className="pdf-field-label">Position of play</span><span className="pdf-field-value">{getPositionLabel(viewPlayer)}</span></li>
+                <li><span className="pdf-field-label">Previous experience (if any)</span><span className="pdf-field-value">{viewPlayer.experience || '-'}</span></li>
+              </ol>
+            </div>
+            <div className="pdf-preview-actions">
+              <button className="btn-primary" onClick={() => handleDownloadPDF(viewPlayer)}>📄 Download as PDF</button>
             </div>
           </div>
         </div>
