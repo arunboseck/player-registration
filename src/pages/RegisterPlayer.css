@@ -378,15 +378,21 @@
 /* Institute branding on the public-facing header */
 .institute-eyebrow {
   display: inline-block;
-  padding: 0.35rem 1rem;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 1.5rem;
   margin-bottom: 0.75rem;
   border-radius: 999px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: #fff;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 1px;
+  font-size: clamp(0.85rem, 3.2vw, 1.3rem);
+  font-weight: 800;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.35);
 }
 
@@ -562,5 +568,20 @@
   .btn-primary,
   .btn-secondary {
     width: 100%;
+  }
+
+  .institute-eyebrow {
+    display: block;
+    width: 100%;
+    white-space: normal;
+    font-size: clamp(0.75rem, 5vw, 1.1rem);
+    padding: 0.6rem 1rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .institute-eyebrow {
+    font-size: clamp(0.65rem, 4.5vw, 0.95rem);
+    letter-spacing: 1px;
   }
 }
