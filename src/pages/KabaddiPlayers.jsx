@@ -18,10 +18,23 @@ const KabaddiPlayers = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterPosition, setFilterPosition] = useState('');
   const [loading, setLoading] = useState(true);
+  const [openDropdownId, setOpenDropdownId] = useState(null);
+  const [viewPlayer, setViewPlayer] = useState(null);
 
   useEffect(() => {
     loadPlayers();
   }, []);
+
+  // Close the 3-dot dropdown when clicking outside of it
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (openDropdownId && !event.target.closest('.player-card-menu')) {
+        setOpenDropdownId(null);
+      }
+    };
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, [openDropdownId]);
 
   const loadPlayers = async () => {
     setLoading(true);
@@ -44,6 +57,7 @@ const KabaddiPlayers = () => {
 
   const handleEdit = (id) => navigate(`/edit-kabaddi-player/${id}`);
   const handleLogout = () => { logout(); navigate('/'); };
+  const toggleDropdown = (playerId) => setOpenDropdownId(openDropdownId === playerId ? null : playerId);
 
   const filteredPlayers = players.filter((player) => {
     const matchesSearch = searchTerm.trim()
@@ -111,6 +125,51 @@ const KabaddiPlayers = () => {
           <div className="players-grid">
             {filteredPlayers.map((player) => (
               <div key={player.id} className="player-card">
+                {/* 3-Dot Menu */}
+                <div className="player-card-menu">
+                  <button
+                    className="player-menu-btn"
+                    onClick={() => toggleDropdown(player.id)}
+                    title="More options"
+                  >
+                    ⋮
+                  </button>
+                  {openDropdownId === player.id && (
+                    <div className="player-menu-dropdown">
+                      <button
+                        className="player-menu-item"
+                        onClick={() => {
+                          setViewPlayer(player);
+                          setOpenDropdownId(null);
+                        }}
+                      >
+                        <span className="player-menu-icon">👁️</span>
+                        View Player
+                      </button>
+                      <button
+                        className="player-menu-item"
+                        onClick={() => {
+                          handleEdit(player.id);
+                          setOpenDropdownId(null);
+                        }}
+                      >
+                        <span className="player-menu-icon">✏️</span>
+                        Edit Player
+                      </button>
+                      <button
+                        className="player-menu-item player-menu-item-danger"
+                        onClick={() => {
+                          handleDelete(player.id);
+                          setOpenDropdownId(null);
+                        }}
+                      >
+                        <span className="player-menu-icon">🗑️</span>
+                        Delete Player
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 <div className="player-photo">
                   {player.photo ? (
                     <img src={player.photo} alt={player.name} />
@@ -130,16 +189,53 @@ const KabaddiPlayers = () => {
                     <p><strong>DOB:</strong> {player.dateOfBirth ? new Date(player.dateOfBirth).toLocaleDateString() : '-'}</p>
                     <p><strong>Age:</strong> {player.age || '-'}</p>
                   </div>
-                  <div className="player-actions" style={{ marginTop: '10px', display: 'flex', gap: '8px' }}>
-                    <button className="btn-nav" onClick={() => handleEdit(player.id)}>Edit</button>
-                    <button className="btn-logout" onClick={() => handleDelete(player.id)}>Delete</button>
-                  </div>
                 </div>
               </div>
             ))}
           </div>
         )}
       </div>
+
+      {/* View Player Modal */}
+      {viewPlayer && (
+        <div className="modal-overlay" onClick={() => setViewPlayer(null)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>{viewPlayer.name}</h3>
+              <button className="btn-close-modal" onClick={() => setViewPlayer(null)}>×</button>
+            </div>
+            <div className="modal-body">
+              <div className="player-photo" style={{ margin: '0 auto 1.5rem' }}>
+                {viewPlayer.photo ? (
+                  <img src={viewPlayer.photo} alt={viewPlayer.name} />
+                ) : (
+                  <div className="photo-placeholder">📷</div>
+                )}
+              </div>
+              <p className="player-position" style={{ textAlign: 'center' }}>
+                {Array.isArray(viewPlayer.position)
+                  ? viewPlayer.position.map((p) => POSITION_LABELS[p] || p).join(', ')
+                  : POSITION_LABELS[viewPlayer.position] || viewPlayer.position || '-'}
+              </p>
+              <div className="player-details">
+                <p><strong>Father Name:</strong> {viewPlayer.fatherName || '-'}</p>
+                <p><strong>Email:</strong> {viewPlayer.email || '-'}</p>
+                <p><strong>Mobile:</strong> {viewPlayer.mobile || '-'}</p>
+                <p><strong>DOB:</strong> {viewPlayer.dateOfBirth ? new Date(viewPlayer.dateOfBirth).toLocaleDateString() : '-'}</p>
+                <p><strong>Age:</strong> {viewPlayer.age || '-'}</p>
+                <p><strong>Gender:</strong> {viewPlayer.gender === '1' ? 'Female' : 'Male'}</p>
+                <p><strong>Address:</strong> {viewPlayer.address || '-'}</p>
+                <p><strong>Qualification:</strong> {viewPlayer.qualification || '-'}</p>
+                <p><strong>Occupation:</strong> {viewPlayer.occupation || '-'}</p>
+                <p><strong>Height:</strong> {viewPlayer.height || '-'}</p>
+                <p><strong>Weight:</strong> {viewPlayer.weight || '-'}</p>
+                <p><strong>Achievements:</strong> {viewPlayer.achievements || '-'}</p>
+                <p><strong>Previous Experience:</strong> {viewPlayer.experience || '-'}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
