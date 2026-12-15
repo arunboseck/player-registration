@@ -5,7 +5,21 @@ import { getKabaddiPlayers, deleteKabaddiPlayer } from '../utils/firebaseStorage
 import { useAuth } from '../contexts/AuthContext';
 import { PLAYING_POSITIONS } from './RegisterKabaddiPlayer';
 import LoadingSpinner from '../components/LoadingSpinner';
+import udayHeaderImg from '../assets/uday-header.jpg';
 import './Players.css';
+
+// Fetches a same-origin bundled asset (e.g. the institute header banner) and
+// converts it to a base64 data URL so jsPDF's addImage() can embed it.
+const loadImageAsDataUrl = async (url) => {
+  const response = await fetch(url);
+  const blob = await response.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+};
 
 // Loads a (possibly cross-origin, e.g. Cloudinary) photo URL into a square,
 // center-cropped JPEG data URL so it can be embedded in the jsPDF document.
@@ -109,47 +123,15 @@ const KabaddiPlayers = () => {
       const pageWidth = 210;
       const marginX = 14;
 
-      // ---- Header banner ----
-      doc.setFillColor(238, 222, 193);
-      doc.rect(0, 0, pageWidth, 38, 'F');
-
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(26);
-      doc.setTextColor(200, 20, 20);
-      doc.text('UDAY', marginX, 16);
-
-      doc.setFontSize(15);
-      doc.setTextColor(26, 50, 130);
-      doc.text('Institute of Kabaddi', marginX, 23);
-
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.5);
-      doc.setTextColor(30, 30, 30);
-      doc.text('Reg. No. KLM/TC/339/2024', marginX, 28);
-      doc.text('Parippally .P.O - Kollam - Kerala - Pin: 691574', marginX, 32.5);
-      doc.setFont('helvetica', 'bold');
-      doc.text('9497018268, 9946320479', marginX, 36.5);
-      doc.setFont('helvetica', 'normal');
-      doc.text('e-mail : udayinstituteofkabaddi@gmail.com', marginX + 42, 36.5);
-
-      // Right-side circular emblem (text-based, no external logo asset)
-      const logoCx = pageWidth - 30;
-      const logoCy = 19;
-      doc.setDrawColor(26, 50, 130);
-      doc.setLineWidth(0.8);
-      doc.circle(logoCx, logoCy, 13);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
-      doc.setTextColor(26, 50, 130);
-      doc.text('UDAY', logoCx, logoCy + 1, { align: 'center' });
-      doc.setFontSize(5.5);
-      doc.text('INSTITUTE OF KABADDI', logoCx, logoCy + 5, { align: 'center' });
-      doc.setFontSize(6.5);
-      doc.text('Reg. No. KLM/TC/339/2024', logoCx, logoCy + 16, { align: 'center' });
+      // ---- Header banner (exact institute header image) ----
+      const headerAspect = 2480 / 640; // source image width / height
+      const headerHeight = pageWidth / headerAspect;
+      const headerDataUrl = await loadImageAsDataUrl(udayHeaderImg);
+      doc.addImage(headerDataUrl, 'JPEG', 0, 0, pageWidth, headerHeight);
 
       // ---- Player photo box (top-right of the body) ----
       const photoX = pageWidth - 48;
-      const photoY = 46;
+      const photoY = headerHeight + 8;
       const photoSize = 34;
       doc.setDrawColor(0, 0, 0);
       doc.setLineWidth(0.4);
@@ -163,7 +145,7 @@ const KabaddiPlayers = () => {
       doc.setTextColor(0, 0, 0);
       const labelX = marginX;
       const colonX = marginX + 62;
-      let y = 54;
+      let y = headerHeight + 16;
       const lineGap = 8.2;
 
       const addField = (num, label, value, opts = {}) => {
