@@ -28,6 +28,9 @@ const MigratePhotos = lazy(() => import('./pages/MigratePhotos'));
 const Settings = lazy(() => import('./pages/Settings'));
 const UserManagement = lazy(() => import('./pages/UserManagement'));
 const BannedPlayers = lazy(() => import('./pages/BannedPlayers'));
+const KabaddiPlayers = lazy(() => import('./pages/KabaddiPlayers'));
+const RegisterKabaddiPlayer = lazy(() => import('./pages/RegisterKabaddiPlayer'));
+const EditKabaddiPlayer = lazy(() => import('./pages/EditKabaddiPlayer'));
 import { ROLES } from './utils/userManagement';
 import './App.css';
 
@@ -97,6 +100,30 @@ function App() {
               element={
                 <ProtectedRoute>
                   <EditPlayer />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/kabaddi-players"
+              element={
+                <ProtectedRoute>
+                  <KabaddiPlayers />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/add-kabaddi-player"
+              element={
+                <ProtectedRoute>
+                  <RegisterKabaddiPlayer />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/edit-kabaddi-player/:id"
+              element={
+                <ProtectedRoute>
+                  <EditKabaddiPlayer />
                 </ProtectedRoute>
               }
             />

@@ -1281,3 +1281,109 @@ export const getActiveBanForMobile = async (mobile) => {
     return null;
   }
 };
+
+// ==================== KABADDI PLAYERS ====================
+// Separate module from the cricket "players" node above — its own
+// `kabaddi_players` path, own field set (father name, gender, address,
+// qualification, occupation, height, weight, playing position[], etc.).
+
+export const getKabaddiPlayers = async () => {
+  try {
+    const snapshot = await get(dbRef(database, 'kabaddi_players'));
+    if (snapshot.exists()) {
+      const playersObj = snapshot.val();
+      return Object.keys(playersObj).map(key => ({ id: key, ...playersObj[key] }));
+    }
+    return [];
+  } catch (error) {
+    console.error('Error fetching kabaddi players:', error);
+    return [];
+  }
+};
+
+export const getKabaddiPlayer = async (id) => {
+  try {
+    const snapshot = await get(dbRef(database, `kabaddi_players/${id}`));
+    return snapshot.exists() ? { id, ...snapshot.val() } : null;
+  } catch (error) {
+    console.error('Error fetching kabaddi player:', error);
+    return null;
+  }
+};
+
+export const addKabaddiPlayer = async (player) => {
+  try {
+    const playersRef = dbRef(database, 'kabaddi_players');
+    const newPlayerRef = push(playersRef);
+    const playerId = newPlayerRef.key;
+
+    let photoURL = '';
+    if (player.photo && player.photo.startsWith('data:image/')) {
+      photoURL = await uploadPhotoToStorage(player.photo, playerId);
+    } else if (player.photo) {
+      photoURL = player.photo;
+    }
+
+    await set(newPlayerRef, {
+      ...player,
+      photo: photoURL,
+      createdAt: new Date().toISOString(),
+    });
+
+    return playerId;
+  } catch (error) {
+    console.error('Error adding kabaddi player:', error);
+    throw error;
+  }
+};
+
+export const updateKabaddiPlayer = async (id, updatedData) => {
+  try {
+    const playerRef = dbRef(database, `kabaddi_players/${id}`);
+    const snapshot = await get(playerRef);
+    if (!snapshot.exists()) return null;
+
+    const existingPlayer = snapshot.val();
+    let photoURL = existingPlayer.photo;
+
+    if (updatedData.photo && updatedData.photo.startsWith('data:image/')) {
+      if (existingPlayer.photo) {
+        await deletePhotoFromStorage(existingPlayer.photo);
+      }
+      photoURL = await uploadPhotoToStorage(updatedData.photo, id);
+    } else if (updatedData.photo) {
+      photoURL = updatedData.photo;
+    }
+
+    await update(playerRef, {
+      ...updatedData,
+      photo: photoURL,
+      updatedAt: new Date().toISOString(),
+    });
+
+    return { id, ...existingPlayer, ...updatedData, photo: photoURL };
+  } catch (error) {
+    console.error('Error updating kabaddi player:', error);
+    return null;
+  }
+};
+
+export const deleteKabaddiPlayer = async (id) => {
+  try {
+    const playerRef = dbRef(database, `kabaddi_players/${id}`);
+    const snapshot = await get(playerRef);
+
+    if (snapshot.exists()) {
+      const player = snapshot.val();
+      if (player.photo) {
+        await deletePhotoFromStorage(player.photo);
+      }
+    }
+
+    await remove(playerRef);
+    return true;
+  } catch (error) {
+    console.error('Error deleting kabaddi player:', error);
+    return false;
+  }
+};

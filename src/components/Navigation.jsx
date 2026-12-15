@@ -67,6 +67,12 @@ const Navigation = () => {
                   <button className="sidebar-menu-item sidebar-menu-item-indigo" onClick={() => handleNavigation('/players')}>
                     <span>View Players</span>
                   </button>
+                  <button className="sidebar-menu-item sidebar-menu-item-purple" onClick={() => handleNavigation('/add-kabaddi-player')}>
+                    <span>Register Kabaddi Player</span>
+                  </button>
+                  <button className="sidebar-menu-item sidebar-menu-item-indigo" onClick={() => handleNavigation('/kabaddi-players')}>
+                    <span>View Kabaddi Players</span>
+                  </button>
                   {user.role === ROLES.SUPER_ADMIN && (
                     <button className="sidebar-menu-item sidebar-menu-item-green" onClick={() => handleNavigation('/add-tournament')}>
                       <span>Create Tournament</span>
