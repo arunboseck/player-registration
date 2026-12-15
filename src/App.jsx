@@ -45,7 +45,7 @@ function Layout({ children }) {
   const isCalendarPage = location.pathname === '/calendar';
   const isLiveAuctionPage = location.pathname === '/live-auction';
   const isLoginPage = location.pathname === '/admin-login';
-  const isPublicRegisterPage = location.pathname === '/register' || location.pathname === '/public-kabaddi-register';
+  const isPublicRegisterPage = location.pathname === '/register' || location.pathname === '/kabaddi-player-register';
   const isTournamentRegisterPage = location.pathname.startsWith('/tournament-register/');
   const isTournamentDetailsPage = location.pathname.startsWith('/tournament/');
   const showNavigation =
@@ -72,7 +72,7 @@ function App() {
             <Route path="/live-auction" element={<LiveAuction />} />
             <Route path="/admin-login" element={<Login />} />
             <Route path="/register" element={<PublicRegister />} />
-            <Route path="/public-kabaddi-register" element={<PublicKabaddiRegister />} />
+            <Route path="/kabaddi-player-register" element={<PublicKabaddiRegister />} />
             <Route path="/tournament/:id" element={<TournamentDetails />} />
             <Route
               path="/dashboard"
