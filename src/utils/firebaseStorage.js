@@ -721,13 +721,15 @@ export const getTournamentRegistrations = async (tournamentId) => {
   }
 };
 
-export const addTournamentRegistration = async (tournamentId, playerData) => {
+export const addTournamentRegistration = async (tournamentId, playerData, registrationFields = {}) => {
   try {
     // Defense-in-depth: re-check the core mandatory fields here too, since
     // this function is the single choke point every registration path
     // (full form + quick-join) goes through - a bug or future caller that
     // skips the form's own validation still can't write an incomplete
-    // registration.
+    // registration. Name and mobile are always mandatory; the rest honor
+    // the tournament's own "Registration Form Fields" toggles so a field
+    // the organizer disabled isn't enforced here either.
     if (!playerData?.name?.trim()) {
       return { success: false, message: 'Player name is required to register.' };
     }
@@ -735,7 +737,13 @@ export const addTournamentRegistration = async (tournamentId, playerData) => {
     if (sanitizedMobile.length !== 10) {
       return { success: false, message: 'A valid 10-digit mobile number is required to register.' };
     }
-    if (!playerData.dateOfBirth || !playerData.bloodGroup || !playerData.place?.trim() || !playerData.position || !playerData.photo) {
+    if (
+      (registrationFields.dateOfBirth !== false && !playerData.dateOfBirth) ||
+      (registrationFields.bloodGroup !== false && !playerData.bloodGroup) ||
+      (registrationFields.place !== false && !playerData.place?.trim()) ||
+      (registrationFields.position !== false && !playerData.position) ||
+      (registrationFields.photo !== false && !playerData.photo)
+    ) {
       return { success: false, message: 'Please fill in all required fields before registering.' };
     }
 

@@ -333,7 +333,7 @@ const TournamentRegister = () => {
         }),
       };
 
-      const result = await addTournamentRegistration(id, registrationData);
+      const result = await addTournamentRegistration(id, registrationData, tournament?.registrationFields || {});
 
       if (!result.success) {
         // Player is already registered - show the already registered modal
@@ -628,7 +628,7 @@ const TournamentRegister = () => {
           entryFee: tournament.entryFee,
         }),
       };
-      const result = await addTournamentRegistration(id, registrationData);
+      const result = await addTournamentRegistration(id, registrationData, registrationFields);
 
       if (!result.success) {
         // Player is already registered for this tournament
