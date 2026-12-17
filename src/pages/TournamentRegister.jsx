@@ -472,23 +472,24 @@ const TournamentRegister = () => {
       goToInvalidField(mobileRef, 'Please enter a valid 10-digit mobile number.');
       return;
     }
-    if (!formData.dateOfBirth) {
+    const regFields = tournament?.registrationFields || {};
+    if (regFields.dateOfBirth !== false && !formData.dateOfBirth) {
       goToInvalidField(dayRef, 'Please enter the player\'s date of birth.');
       return;
     }
-    if (!formData.bloodGroup) {
+    if (regFields.bloodGroup !== false && !formData.bloodGroup) {
       goToInvalidField(bloodGroupRef, 'Please select a blood group.');
       return;
     }
-    if (!formData.place.trim()) {
+    if (regFields.place !== false && !formData.place.trim()) {
       goToInvalidField(placeRef, 'Please enter the player\'s place.');
       return;
     }
-    if (!formData.position) {
+    if (regFields.position !== false && !formData.position) {
       goToInvalidField(positionRef, 'Please select a position.');
       return;
     }
-    if (!formData.photo) {
+    if (regFields.photo !== false && !formData.photo) {
       goToInvalidField(photoRef, 'Player photo is required. Please upload a photo before submitting.');
       return;
     }
@@ -810,6 +811,7 @@ const TournamentRegister = () => {
   }
 
   const jerseyFields = tournament?.jerseyFields || {};
+  const registrationFields = tournament?.registrationFields || {};
 
   return (
     <div className="public-register-container">
@@ -1477,80 +1479,94 @@ const TournamentRegister = () => {
                   </div>
                 </div>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Date of Birth (DD/MM/YYYY) *</label>
-                    <div className="dob-input-container">
-                      <input
-                        ref={dayRef}
-                        type="text"
-                        placeholder="DD"
-                        value={dob.day}
-                        onChange={(e) => handleDobChange('day', e.target.value)}
-                        onKeyDown={(e) => handleDobKeyDown('day', e)}
-                        maxLength={2}
-                        className="dob-input"
-                        required
-                      />
-                      <span className="dob-separator">/</span>
-                      <input
-                        ref={monthRef}
-                        type="text"
-                        placeholder="MM"
-                        value={dob.month}
-                        onChange={(e) => handleDobChange('month', e.target.value)}
-                        onKeyDown={(e) => handleDobKeyDown('month', e)}
-                        maxLength={2}
-                        className="dob-input"
-                        required
-                      />
-                      <span className="dob-separator">/</span>
-                      <input
-                        ref={yearRef}
-                        type="text"
-                        placeholder="YYYY"
-                        value={dob.year}
-                        onChange={(e) => handleDobChange('year', e.target.value)}
-                        onKeyDown={(e) => handleDobKeyDown('year', e)}
-                        maxLength={4}
-                        className="dob-input dob-input-year"
-                        required
-                      />
-                    </div>
+                {(registrationFields.dateOfBirth !== false || registrationFields.bloodGroup !== false) && (
+                  <div className="form-row">
+                    {registrationFields.dateOfBirth !== false && (
+                      <div className="form-group">
+                        <label>Date of Birth (DD/MM/YYYY) *</label>
+                        <div className="dob-input-container">
+                          <input
+                            ref={dayRef}
+                            type="text"
+                            placeholder="DD"
+                            value={dob.day}
+                            onChange={(e) => handleDobChange('day', e.target.value)}
+                            onKeyDown={(e) => handleDobKeyDown('day', e)}
+                            maxLength={2}
+                            className="dob-input"
+                            required
+                          />
+                          <span className="dob-separator">/</span>
+                          <input
+                            ref={monthRef}
+                            type="text"
+                            placeholder="MM"
+                            value={dob.month}
+                            onChange={(e) => handleDobChange('month', e.target.value)}
+                            onKeyDown={(e) => handleDobKeyDown('month', e)}
+                            maxLength={2}
+                            className="dob-input"
+                            required
+                          />
+                          <span className="dob-separator">/</span>
+                          <input
+                            ref={yearRef}
+                            type="text"
+                            placeholder="YYYY"
+                            value={dob.year}
+                            onChange={(e) => handleDobChange('year', e.target.value)}
+                            onKeyDown={(e) => handleDobKeyDown('year', e)}
+                            maxLength={4}
+                            className="dob-input dob-input-year"
+                            required
+                          />
+                        </div>
+                      </div>
+                    )}
+                    {registrationFields.bloodGroup !== false && (
+                      <div className="form-group">
+                        <label>Blood Group *</label>
+                        <select ref={bloodGroupRef} name="bloodGroup" value={formData.bloodGroup} onChange={handleChange} required>
+                          <option value="">Select Blood Group</option>
+                          {BLOOD_GROUPS.map(bg => <option key={bg} value={bg}>{bg}</option>)}
+                        </select>
+                      </div>
+                    )}
                   </div>
-                  <div className="form-group">
-                    <label>Blood Group *</label>
-                    <select ref={bloodGroupRef} name="bloodGroup" value={formData.bloodGroup} onChange={handleChange} required>
-                      <option value="">Select Blood Group</option>
-                      {BLOOD_GROUPS.map(bg => <option key={bg} value={bg}>{bg}</option>)}
-                    </select>
-                  </div>
-                </div>
+                )}
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Place *</label>
-                    <input ref={placeRef} type="text" name="place" value={formData.place} onChange={handleChange} required />
+                {(registrationFields.place !== false || registrationFields.position !== false) && (
+                  <div className="form-row">
+                    {registrationFields.place !== false && (
+                      <div className="form-group">
+                        <label>Place *</label>
+                        <input ref={placeRef} type="text" name="place" value={formData.place} onChange={handleChange} required />
+                      </div>
+                    )}
+                    {registrationFields.position !== false && (
+                      <div className="form-group">
+                        <label>Position *</label>
+                        <select ref={positionRef} name="position" value={formData.position} onChange={handleChange} required>
+                          <option value="">Select Position</option>
+                          {POSITIONS.map(pos => <option key={pos} value={pos}>{pos}</option>)}
+                        </select>
+                      </div>
+                    )}
                   </div>
-                  <div className="form-group">
-                    <label>Position *</label>
-                    <select ref={positionRef} name="position" value={formData.position} onChange={handleChange} required>
-                      <option value="">Select Position</option>
-                      {POSITIONS.map(pos => <option key={pos} value={pos}>{pos}</option>)}
-                    </select>
-                  </div>
-                </div>
+                )}
 
-                <div className="form-group" style={{marginBottom: '1.25rem'}}>
-                  <label>Player Photo *</label>
-                  <input ref={photoRef} type="file" accept="image/*" onChange={handlePhotoChange} required />
-                  {formData.photo && (
-                    <div className="photo-preview">
-                      <img src={formData.photo} alt="Preview" />
-                      <span className="photo-uploaded">✓ Photo uploaded</span>
-                    </div>
-                  )}
-                </div>
+                {registrationFields.photo !== false && (
+                  <div className="form-group" style={{marginBottom: '1.25rem'}}>
+                    <label>Player Photo *</label>
+                    <input ref={photoRef} type="file" accept="image/*" onChange={handlePhotoChange} required />
+                    {formData.photo && (
+                      <div className="photo-preview">
+                        <img src={formData.photo} alt="Preview" />
+                        <span className="photo-uploaded">✓ Photo uploaded</span>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {tournament.showJerseyDetails !== false && (
                   <>

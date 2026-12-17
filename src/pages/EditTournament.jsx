@@ -47,6 +47,13 @@ const EditTournament = () => {
       shortSize: true,
       sleeveType: true,
     },
+    registrationFields: {
+      dateOfBirth: true,
+      bloodGroup: true,
+      place: true,
+      position: true,
+      photo: true,
+    },
   });
   const [organizers, setOrganizers] = useState([
     { name: '', mobile: '', photo: '', photoPreview: null }
@@ -78,6 +85,14 @@ const EditTournament = () => {
             shortSize: true,
             sleeveType: true,
             ...(tournamentData.jerseyFields || {}),
+          },
+          registrationFields: {
+            dateOfBirth: true,
+            bloodGroup: true,
+            place: true,
+            position: true,
+            photo: true,
+            ...(tournamentData.registrationFields || {}),
           },
         });
 
@@ -123,6 +138,13 @@ const EditTournament = () => {
     setFormData((prev) => ({
       ...prev,
       jerseyFields: { ...prev.jerseyFields, [field]: !prev.jerseyFields[field] },
+    }));
+  };
+
+  const toggleRegistrationField = (field) => {
+    setFormData((prev) => ({
+      ...prev,
+      registrationFields: { ...prev.registrationFields, [field]: !prev.registrationFields[field] },
     }));
   };
 
@@ -570,6 +592,52 @@ const EditTournament = () => {
                   </div>
                 </div>
               )}
+            </div>
+
+            <div className="form-section-divider">
+              <h3>Registration Form Fields</h3>
+            </div>
+
+            <div
+              className="form-group"
+              style={{
+                background: '#f9fafb',
+                border: '2px solid #e5e7eb',
+                borderRadius: '12px',
+                padding: '1.25rem',
+              }}
+            >
+              <p style={{ margin: '0 0 0.75rem', fontSize: '0.85rem', color: '#374151', fontWeight: 500 }}>
+                Choose which fields appear as required on the player registration form. Name and Mobile Number are always required and cannot be removed.
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem 1.5rem' }}>
+                {[
+                  { key: 'dateOfBirth', label: 'Date of Birth' },
+                  { key: 'bloodGroup', label: 'Blood Group' },
+                  { key: 'place', label: 'Place' },
+                  { key: 'position', label: 'Position' },
+                  { key: 'photo', label: 'Player Photo' },
+                ].map(({ key, label }) => (
+                  <label
+                    key={key}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.4rem',
+                      fontSize: '0.9rem',
+                      color: '#1f2937',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={formData.registrationFields?.[key] !== false}
+                      onChange={() => toggleRegistrationField(key)}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
             </div>
 
             <div className="form-section-divider">
