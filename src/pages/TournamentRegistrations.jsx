@@ -505,7 +505,7 @@ const TournamentRegistrations = () => {
     }
 
     // Prepare CSV data
-    const headers = ['S.No', 'Name', 'Mobile', 'Date of Birth', 'Blood Group', 'Place', 'Position', 'Registered On'];
+    const headers = ['S.No', 'Name', 'Mobile', 'Date of Birth', 'Blood Group', 'Place', 'Position', 'Photo', 'Registered On'];
 
     const rows = filteredRegistrations.map((reg, index) => [
       index + 1,
@@ -515,6 +515,7 @@ const TournamentRegistrations = () => {
       reg.bloodGroup || 'N/A',
       reg.place,
       reg.position,
+      reg.photo || 'N/A',
       reg.registeredAt ? new Date(reg.registeredAt).toLocaleString() : 'N/A',
     ]);
 
