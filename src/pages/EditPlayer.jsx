@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getPlayers, updatePlayer } from '../utils/firebaseStorage';
 import { useAuth } from '../contexts/AuthContext';
+import PhotoCropModal from '../components/PhotoCropModal';
 import './RegisterPlayer.css';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -36,6 +37,7 @@ const EditPlayer = () => {
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [rawPhotoForCrop, setRawPhotoForCrop] = useState(null);
 
   useEffect(() => {
     // Load player data
@@ -87,15 +89,31 @@ const EditPlayer = () => {
 
       const reader = new FileReader();
       reader.onloadend = () => {
-        setPhotoPreview(reader.result);
-        setFormData((prev) => ({
-          ...prev,
-          photo: reader.result,
-        }));
+        // Open the crop modal on the freshly uploaded photo instead of
+        // saving it straight away, same flow as the registration forms.
+        setRawPhotoForCrop(reader.result);
       };
       reader.readAsDataURL(file);
       setErrors((prev) => ({ ...prev, photo: '' }));
     }
+    e.target.value = '';
+  };
+
+  // Re-opens the crop modal on whichever photo is currently attached
+  // (newly uploaded or the existing saved one) so it can be repositioned,
+  // zoomed, or have its background removed without re-uploading.
+  const handleAdjustExistingPhoto = () => {
+    if (photoPreview) setRawPhotoForCrop(photoPreview);
+  };
+
+  const handleCropSave = (croppedDataUrl) => {
+    setPhotoPreview(croppedDataUrl);
+    setFormData((prev) => ({ ...prev, photo: croppedDataUrl }));
+    setRawPhotoForCrop(null);
+  };
+
+  const handleCropCancel = () => {
+    setRawPhotoForCrop(null);
   };
 
   const validateForm = () => {
@@ -246,6 +264,24 @@ const EditPlayer = () => {
             {photoPreview && (
               <div className="photo-preview">
                 <img src={photoPreview} alt="Player preview" />
+                <button
+                  type="button"
+                  onClick={handleAdjustExistingPhoto}
+                  style={{
+                    display: 'block',
+                    marginTop: '0.6rem',
+                    padding: '0.6rem 1.1rem',
+                    backgroundColor: '#f3f4f6',
+                    color: '#374151',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontSize: '0.9rem',
+                    fontWeight: '600'
+                  }}
+                >
+                  ✂️ Adjust / Remove Background
+                </button>
               </div>
             )}
           </div>
@@ -256,6 +292,13 @@ const EditPlayer = () => {
           </div>
         </form>
       </div>
+      {rawPhotoForCrop && (
+        <PhotoCropModal
+          imageSrc={rawPhotoForCrop}
+          onSave={handleCropSave}
+          onCancel={handleCropCancel}
+        />
+      )}
     </div>
   );
 };
