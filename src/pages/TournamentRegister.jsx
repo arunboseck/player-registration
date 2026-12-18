@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import { getTournamentById, addTournamentRegistration, uploadPhotoToStorage, getPlayerByMobile, addPlayer, getActiveBanForPlayer, getActiveBanForMobile } from '../utils/firebaseStorage';
 import { ref as dbRef, get } from 'firebase/database';
 import { database } from '../firebase/config';
+import PhotoCropModal from '../components/PhotoCropModal';
 import './TournamentRegister.css';
 
 /**
@@ -101,6 +102,7 @@ const TournamentRegister = () => {
     jerseyName: '', jerseyNumber: '', tshirtSize: '', shortSize: '', sleeveType: ''
   });
   const [dob, setDob] = useState({ day: '', month: '', year: '' });
+  const [rawPhotoForCrop, setRawPhotoForCrop] = useState(null);
   const dayRef = useRef(null);
   const monthRef = useRef(null);
   const yearRef = useRef(null);
@@ -445,11 +447,23 @@ const TournamentRegister = () => {
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        // Store base64 temporarily for preview and later upload to Cloudinary
-        setFormData((prev) => ({ ...prev, photo: reader.result }));
+        // Hold the raw upload aside and open the crop modal; the cropped
+        // result (not the raw upload) is what actually lands in formData.
+        setRawPhotoForCrop(reader.result);
       };
       reader.readAsDataURL(file);
     }
+    // Allow re-selecting the same file later (e.g. after cancelling a crop).
+    e.target.value = '';
+  };
+
+  const handleCropSave = (croppedDataUrl) => {
+    setFormData((prev) => ({ ...prev, photo: croppedDataUrl }));
+    setRawPhotoForCrop(null);
+  };
+
+  const handleCropCancel = () => {
+    setRawPhotoForCrop(null);
   };
 
   const handleSubmit = async (e) => {
@@ -1782,6 +1796,14 @@ const TournamentRegister = () => {
             </button>
           </div>
         </div>,
+        document.body
+      )}
+      {rawPhotoForCrop && ReactDOM.createPortal(
+        <PhotoCropModal
+          imageSrc={rawPhotoForCrop}
+          onSave={handleCropSave}
+          onCancel={handleCropCancel}
+        />,
         document.body
       )}
     </div>
