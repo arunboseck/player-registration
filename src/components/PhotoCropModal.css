@@ -62,6 +62,31 @@
   accent-color: #2563eb;
 }
 
+.photo-crop-bg-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-size: 0.88rem;
+  color: #374151;
+  cursor: pointer;
+  user-select: none;
+}
+
+.photo-crop-bg-toggle input {
+  accent-color: #2563eb;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.photo-crop-status {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  color: #2563eb;
+  text-align: center;
+}
+
 .photo-crop-actions {
   display: flex;
   gap: 0.75rem;
