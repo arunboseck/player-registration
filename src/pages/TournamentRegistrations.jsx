@@ -9,6 +9,7 @@ import autoTable from 'jspdf-autotable';
 import JSZip from 'jszip';
 import { removeBackground } from '@imgly/background-removal';
 import LoadingSpinner from '../components/LoadingSpinner';
+import PhotoCropModal from '../components/PhotoCropModal';
 
 // Small inline brand-colored icons for the header action buttons (avoids
 // pulling in an icon library just for six fixed glyphs). Self-colored so
@@ -144,6 +145,7 @@ const TournamentRegistrations = () => {
   const [deleteModal, setDeleteModal] = useState({ show: false, registration: null });
   const [editModal, setEditModal] = useState({ show: false, registration: null });
   const [editFormData, setEditFormData] = useState({});
+  const [rawPhotoForCrop, setRawPhotoForCrop] = useState(null);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -312,13 +314,33 @@ const TournamentRegistrations = () => {
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setEditFormData(prev => ({
-          ...prev,
-          newPhoto: reader.result // base64
-        }));
+        // Open the crop modal on the freshly uploaded photo instead of
+        // saving it straight away, same flow as the public registration form.
+        setRawPhotoForCrop(reader.result);
       };
       reader.readAsDataURL(file);
     }
+    e.target.value = '';
+  };
+
+  // Re-opens the crop modal on the photo already attached to this
+  // registration (uploaded-but-not-saved, or the existing saved one), so an
+  // admin can reposition/zoom or remove the background without re-uploading.
+  const handleAdjustExistingPhoto = () => {
+    const current = editFormData.newPhoto || editFormData.photo;
+    if (current) setRawPhotoForCrop(current);
+  };
+
+  const handleCropSave = (croppedDataUrl) => {
+    setEditFormData(prev => ({
+      ...prev,
+      newPhoto: croppedDataUrl
+    }));
+    setRawPhotoForCrop(null);
+  };
+
+  const handleCropCancel = () => {
+    setRawPhotoForCrop(null);
   };
 
   const handleEditPaymentScreenshotChange = (e) => {
@@ -1980,6 +2002,26 @@ const TournamentRegistrations = () => {
                       >
                         📷 {editFormData.newPhoto ? 'Change Photo' : (editFormData.photo ? 'Update Photo' : 'Upload Photo')}
                       </label>
+                      {(editFormData.newPhoto || editFormData.photo) && (
+                        <button
+                          type="button"
+                          onClick={handleAdjustExistingPhoto}
+                          style={{
+                            display: 'inline-block',
+                            marginLeft: '0.6rem',
+                            padding: '0.75rem 1.25rem',
+                            backgroundColor: '#f3f4f6',
+                            color: '#374151',
+                            border: '1px solid #d1d5db',
+                            borderRadius: '8px',
+                            cursor: 'pointer',
+                            fontSize: '0.9rem',
+                            fontWeight: '600'
+                          }}
+                        >
+                          ✂️ Adjust / Remove Background
+                        </button>
+                      )}
                       {editFormData.newPhoto && (
                         <p style={{ marginTop: '0.5rem', fontSize: '0.85rem', color: '#22c55e' }}>
                           ✅ New photo selected
@@ -2159,6 +2201,13 @@ const TournamentRegistrations = () => {
             </div>
           </div>
         </div>
+      )}
+      {rawPhotoForCrop && (
+        <PhotoCropModal
+          imageSrc={rawPhotoForCrop}
+          onSave={handleCropSave}
+          onCancel={handleCropCancel}
+        />
       )}
     </div>
   );
