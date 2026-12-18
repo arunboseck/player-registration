@@ -1572,7 +1572,7 @@ const TournamentRegister = () => {
                 {registrationFields.photo !== false && (
                   <div className="form-group" style={{marginBottom: '1.25rem'}}>
                     <label>Player Photo *</label>
-                    <input ref={photoRef} type="file" accept="image/*" onChange={handlePhotoChange} required />
+                    <input ref={photoRef} type="file" accept="image/*" onChange={handlePhotoChange} />
                     {formData.photo && (
                       <div className="photo-preview">
                         <img src={formData.photo} alt="Preview" />
